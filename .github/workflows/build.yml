@@ -11,18 +11,22 @@ jobs:
         run: |
           mkdir -p build_src
           unzip -q SkyFantasy-Android.zip -d build_src
+          ls build_src
       - uses: actions/setup-java@v4
         if: ${{ hashFiles('SkyFantasy-Android.zip') != '' }}
         with: { distribution: temurin, java-version: 17 }
-      - uses: android-actions/setup-android@v3
-        if: ${{ hashFiles('SkyFantasy-Android.zip') != '' }}
       - uses: gradle/actions/setup-gradle@v4
         if: ${{ hashFiles('SkyFantasy-Android.zip') != '' }}
         with: { gradle-version: 8.7 }
       - name: Compilar APK
         if: ${{ hashFiles('SkyFantasy-Android.zip') != '' }}
         working-directory: build_src
-        run: gradle assembleDebug
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
+          gradle assembleDebug
       - name: Copiar APK
         if: ${{ hashFiles('SkyFantasy-Android.zip') != '' }}
         run: cp build_src/app/build/outputs/apk/debug/app-debug.apk SkyFantasy.apk
